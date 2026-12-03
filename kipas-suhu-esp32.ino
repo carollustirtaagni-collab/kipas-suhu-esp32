@@ -27,10 +27,10 @@ const int PIN_ENC   = 25;
 const int PIN_BUZZER = 23;
 
 // ---------- Kalibrasi (atur sesuai hardware) ----------
-const float T_MULAI   = 30.0;  // di bawah suhu ini kipas mati
+const float T_MULAI   = 30.0;  // di bawah suhu ini kipas idle pelan (PWM_MIN)
 const float T_PENUH   = 40.0;  // mulai suhu ini kipas penuh
 const int   PWM_MIN   = 80;    // duty terkecil (0-255) yang masih bisa memutar motor
-const float T_OFFSET  = -2.7;  // koreksi LM35: terbaca 28.2 C saat termometer ~25.5 C
+const float T_OFFSET  = -5.7;  // koreksi LM35: kalibrasi ulang, terbaca 29 C saat ruangan 26 C (offset lama -2.7)
 const int   SLOT      = 20;    // jumlah lubang piringan encoder
 const uint32_t DEBOUNCE_US = 300;  // abaikan pulsa lebih rapat dari ini (maks ~10000 RPM @20 slot)
 const int   PWM_FREQ  = 1000;  // Hz
@@ -69,7 +69,7 @@ float bacaSuhu() {
 }
 
 int hitungPwm(float t) {
-  if (t < T_MULAI) return 0;
+  if (t < T_MULAI) return PWM_MIN;  // idle: tetap berputar pelan
   if (t >= T_PENUH) return 255;
   return PWM_MIN + (t - T_MULAI) * (255 - PWM_MIN) / (T_PENUH - T_MULAI);
 }
